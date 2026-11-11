@@ -463,7 +463,6 @@ var _ = Describe("Manager", Ordered, func() {
 				//os.WriteFile("toto.txt", []byte(patched), 0644)
 				err = os.WriteFile(testKubeConfigPath, []byte(patched), 0644)
 				g.Expect(err).NotTo(HaveOccurred(), "Failed to save the generated kubeconfig file in local")
-				fmt.Printf("Generated kubeconfig file in %s", testKubeConfigPath)
 				time.Sleep(2 * time.Second) // Wait a bit for the change to take effect
 			}
 
