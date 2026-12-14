@@ -3,10 +3,11 @@
 package versioned
 
 import (
-	"fmt"
-	"net/http"
+	fmt "fmt"
+	http "net/http"
 
 	cagipv1 "github.com/ca-gip/kubi/pkg/generated/clientset/versioned/typed/cagip/v1"
+	cagipv2alpha1 "github.com/ca-gip/kubi/pkg/generated/clientset/versioned/typed/cagip/v2alpha1"
 	discovery "k8s.io/client-go/discovery"
 	rest "k8s.io/client-go/rest"
 	flowcontrol "k8s.io/client-go/util/flowcontrol"
@@ -15,18 +16,24 @@ import (
 type Interface interface {
 	Discovery() discovery.DiscoveryInterface
 	CagipV1() cagipv1.CagipV1Interface
+	CagipV2alpha1() cagipv2alpha1.CagipV2alpha1Interface
 }
 
-// Clientset contains the clients for groups. Each group has exactly one
-// version included in a Clientset.
+// Clientset contains the clients for groups.
 type Clientset struct {
 	*discovery.DiscoveryClient
-	cagipV1 *cagipv1.CagipV1Client
+	cagipV1       *cagipv1.CagipV1Client
+	cagipV2alpha1 *cagipv2alpha1.CagipV2alpha1Client
 }
 
 // CagipV1 retrieves the CagipV1Client
 func (c *Clientset) CagipV1() cagipv1.CagipV1Interface {
 	return c.cagipV1
+}
+
+// CagipV2alpha1 retrieves the CagipV2alpha1Client
+func (c *Clientset) CagipV2alpha1() cagipv2alpha1.CagipV2alpha1Interface {
+	return c.cagipV2alpha1
 }
 
 // Discovery retrieves the DiscoveryClient
@@ -77,6 +84,10 @@ func NewForConfigAndClient(c *rest.Config, httpClient *http.Client) (*Clientset,
 	if err != nil {
 		return nil, err
 	}
+	cs.cagipV2alpha1, err = cagipv2alpha1.NewForConfigAndClient(&configShallowCopy, httpClient)
+	if err != nil {
+		return nil, err
+	}
 
 	cs.DiscoveryClient, err = discovery.NewDiscoveryClientForConfigAndClient(&configShallowCopy, httpClient)
 	if err != nil {
@@ -99,6 +110,7 @@ func NewForConfigOrDie(c *rest.Config) *Clientset {
 func New(c rest.Interface) *Clientset {
 	var cs Clientset
 	cs.cagipV1 = cagipv1.New(c)
+	cs.cagipV2alpha1 = cagipv2alpha1.New(c)
 
 	cs.DiscoveryClient = discovery.NewDiscoveryClient(c)
 	return &cs

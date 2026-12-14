@@ -3,9 +3,10 @@
 package externalversions
 
 import (
-	"fmt"
+	fmt "fmt"
 
 	v1 "github.com/ca-gip/kubi/pkg/apis/cagip/v1"
+	v2alpha1 "github.com/ca-gip/kubi/pkg/apis/cagip/v2alpha1"
 	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	cache "k8s.io/client-go/tools/cache"
 )
@@ -41,6 +42,10 @@ func (f *sharedInformerFactory) ForResource(resource schema.GroupVersionResource
 		return &genericInformer{resource: resource.GroupResource(), informer: f.Cagip().V1().NetworkPolicyConfigs().Informer()}, nil
 	case v1.SchemeGroupVersion.WithResource("projects"):
 		return &genericInformer{resource: resource.GroupResource(), informer: f.Cagip().V1().Projects().Informer()}, nil
+
+		// Group=cagip.github.com, Version=v2alpha1
+	case v2alpha1.SchemeGroupVersion.WithResource("projects"):
+		return &genericInformer{resource: resource.GroupResource(), informer: f.Cagip().V2alpha1().Projects().Informer()}, nil
 
 	}
 

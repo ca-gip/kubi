@@ -3,15 +3,16 @@
 package v1
 
 import (
-	"context"
+	context "context"
 	time "time"
 
-	cagipv1 "github.com/ca-gip/kubi/pkg/apis/cagip/v1"
+	apiscagipv1 "github.com/ca-gip/kubi/pkg/apis/cagip/v1"
 	versioned "github.com/ca-gip/kubi/pkg/generated/clientset/versioned"
 	internalinterfaces "github.com/ca-gip/kubi/pkg/generated/informers/externalversions/internalinterfaces"
-	v1 "github.com/ca-gip/kubi/pkg/generated/listers/cagip/v1"
+	cagipv1 "github.com/ca-gip/kubi/pkg/generated/listers/cagip/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	runtime "k8s.io/apimachinery/pkg/runtime"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	watch "k8s.io/apimachinery/pkg/watch"
 	cache "k8s.io/client-go/tools/cache"
 )
@@ -20,7 +21,7 @@ import (
 // NetworkPolicyConfigs.
 type NetworkPolicyConfigInformer interface {
 	Informer() cache.SharedIndexInformer
-	Lister() v1.NetworkPolicyConfigLister
+	Lister() cagipv1.NetworkPolicyConfigLister
 }
 
 type networkPolicyConfigInformer struct {
@@ -32,42 +33,67 @@ type networkPolicyConfigInformer struct {
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
 func NewNetworkPolicyConfigInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
-	return NewFilteredNetworkPolicyConfigInformer(client, resyncPeriod, indexers, nil)
+	return NewNetworkPolicyConfigInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
 }
 
 // NewFilteredNetworkPolicyConfigInformer constructs a new informer for NetworkPolicyConfig type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
 func NewFilteredNetworkPolicyConfigInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return cache.NewSharedIndexInformer(
-		&cache.ListWatch{
-			ListFunc: func(options metav1.ListOptions) (runtime.Object, error) {
+	return NewNetworkPolicyConfigInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewNetworkPolicyConfigInformerWithOptions constructs a new informer for NetworkPolicyConfig type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewNetworkPolicyConfigInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "cagip.github.com", Version: "v1", Resource: "networkpolicyconfigs"}
+	identifier := options.InformerName.WithResource(gvr)
+	tweakListOptions := options.TweakListOptions
+	return cache.NewSharedIndexInformerWithOptions(
+		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
+			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.CagipV1().NetworkPolicyConfigs().List(context.TODO(), options)
+				return client.CagipV1().NetworkPolicyConfigs().List(context.Background(), opts)
 			},
-			WatchFunc: func(options metav1.ListOptions) (watch.Interface, error) {
+			WatchFunc: func(opts metav1.ListOptions) (watch.Interface, error) {
 				if tweakListOptions != nil {
-					tweakListOptions(&options)
+					tweakListOptions(&opts)
 				}
-				return client.CagipV1().NetworkPolicyConfigs().Watch(context.TODO(), options)
+				return client.CagipV1().NetworkPolicyConfigs().Watch(context.Background(), opts)
 			},
+			ListWithContextFunc: func(ctx context.Context, opts metav1.ListOptions) (runtime.Object, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.CagipV1().NetworkPolicyConfigs().List(ctx, opts)
+			},
+			WatchFuncWithContext: func(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+				if tweakListOptions != nil {
+					tweakListOptions(&opts)
+				}
+				return client.CagipV1().NetworkPolicyConfigs().Watch(ctx, opts)
+			},
+		}, client),
+		&apiscagipv1.NetworkPolicyConfig{},
+		cache.SharedIndexInformerOptions{
+			ResyncPeriod: options.ResyncPeriod,
+			Indexers:     options.Indexers,
+			Identifier:   identifier,
 		},
-		&cagipv1.NetworkPolicyConfig{},
-		resyncPeriod,
-		indexers,
 	)
 }
 
 func (f *networkPolicyConfigInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewFilteredNetworkPolicyConfigInformer(client, resyncPeriod, cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, f.tweakListOptions)
+	return NewNetworkPolicyConfigInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *networkPolicyConfigInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&cagipv1.NetworkPolicyConfig{}, f.defaultInformer)
+	return f.factory.InformerFor(&apiscagipv1.NetworkPolicyConfig{}, f.defaultInformer)
 }
 
-func (f *networkPolicyConfigInformer) Lister() v1.NetworkPolicyConfigLister {
-	return v1.NewNetworkPolicyConfigLister(f.Informer().GetIndexer())
+func (f *networkPolicyConfigInformer) Lister() cagipv1.NetworkPolicyConfigLister {
+	return cagipv1.NewNetworkPolicyConfigLister(f.Informer().GetIndexer())
 }

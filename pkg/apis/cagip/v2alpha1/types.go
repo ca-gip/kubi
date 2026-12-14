@@ -31,7 +31,7 @@ type ProjectSpec struct {
 
 type ProjectConfig struct {
 	// Define your project configuration fields here
-	ArgoCD ArgoCDConfig `json:"argoCD,omitempty"`
+	ArgoCD ArgoCDConfig `json:"argocd,omitempty"`
 }
 
 type ArgoCDConfig struct {
@@ -50,7 +50,7 @@ const (
 )
 
 type ProjectSpecStatus struct {
-	Name string
+	State string `json:"state,omitempty"` 
 }
 
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object

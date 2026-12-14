@@ -144,3 +144,103 @@ spec:
     kind: Project
     shortNames:
     - project
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: projects.cagip.github.com
+spec:
+  group: cagip.github.com
+  versions:
+    - name: v2alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required:
+              - project
+              properties:
+                whitelistAddresses:
+                  type: array
+                  items:
+                    type: string
+                tenant:
+                  type: string
+                environment:
+                  type: string
+                  enum:
+                  - development
+                  - integration
+                  - production
+                  - preproduction
+                  - uat
+                project:
+                  type: string
+                stages:
+                  type: array
+                  items:
+                    type: string
+                    enum:
+                    - scratch
+                    - staging
+                    - stable
+                sourceEntity:
+                  type: string
+                config:
+                  type: object
+                  properties:
+                    argocd:
+                      type: object
+                      properties:
+                        rbac:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              groupName:
+                                type: string
+                              role:
+                                type: string
+            status:
+              description: ProjectStatus defines the observed state of Project
+              properties:
+                state:
+                  type: string
+              type: object
+          type: object
+      additionalPrinterColumns:
+        - name: Tenant
+          type: string
+          description: The customer aka company owning the cluster
+          jsonPath: .spec.tenant
+        - name: Environment
+          type: string
+          description: The environment for this namespace
+          jsonPath: .spec.environment
+        - name: Project
+          type: string
+          description: The project name ( without environment )
+          jsonPath: .spec.project
+        - name: Stages
+          type: string
+          description: Stages allowed for this project, can be mapped to registry or CI/CD
+          jsonPath: .spec.stages
+        - name: Source Entity
+          type: string
+          description: The refering entity ( LDAP group for the moment )
+          jsonPath: .spec.sourceEntity
+        - name: Status
+          type: string
+          description: The current status of the project
+          jsonPath: .status.state
+  scope: Cluster
+  names:
+    plural: projects
+    singular: project
+    kind: Project
+    shortNames:
+    - project
