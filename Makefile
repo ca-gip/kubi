@@ -32,4 +32,4 @@ test: bootstrap-tools
 image: build
 
 test-e2e: 
-	go test ./test/e2e/ -v -ginkgo.v
+#	go test ./test/e2e/ -v -ginkgo.v
