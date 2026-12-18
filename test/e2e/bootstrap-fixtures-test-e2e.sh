@@ -6,6 +6,8 @@
 
 #Ldap
 LDAP_IMAGE="bitnamilegacy/openldap:2.6.10-debian-12-r4"
+LOAD_IMAGE=test/e2e/loadimage.sh
+KIND_CLUSTER_NAME=test-e2e-kubi
 
 docker pull ${LDAP_IMAGE}
 
@@ -16,7 +18,7 @@ kind create cluster --name test-e2e-kubi --config test/e2e/conf/kind/cluster-kin
 
 
 # Create configmap containing ldif file
-kind load docker-image --name test-e2e-kubi ${LDAP_IMAGE}
+${LOAD_IMAGE} "${LDAP_IMAGE}" ${KIND_CLUSTER_NAME}
 INSTALL_FOLDER_LDAP="test/e2e/conf/openldap"
 kubectl apply -f ${INSTALL_FOLDER_LDAP}/config.yaml
 kubectl apply -f ${INSTALL_FOLDER_LDAP}/deploy.yaml
@@ -87,9 +89,9 @@ IMG_VERSION="${COMMIT_SHA}-${PLATFORM}"
 IMG_REPO="ghcr.io/ca-gip"
 
 ORG=ca-gip goreleaser release --clean --snapshot
-kind load docker-image ${IMG_REPO}/kubi-operator:${IMG_VERSION} --name test-e2e-kubi
-kind load docker-image ${IMG_REPO}/kubi-api:${IMG_VERSION} --name test-e2e-kubi
-kind load docker-image ${IMG_REPO}/kubi-webhook:${IMG_VERSION} --name test-e2e-kubi
+${LOAD_IMAGE} "${IMG_REPO}/kubi-operator:${IMG_VERSION}" ${KIND_CLUSTER_NAME}
+${LOAD_IMAGE} "${IMG_REPO}/kubi-api:${IMG_VERSION}" ${KIND_CLUSTER_NAME}
+${LOAD_IMAGE} "${IMG_REPO}/kubi-webhook:${IMG_VERSION}" ${KIND_CLUSTER_NAME}
 OPERATOR_DEPLOY_YAML=/tmp/updated-operator-deployment.yaml
 API_WEBHOOK_DEPLOY_YAML=/tmp/updated-api-webhook-deployment.yaml
 sed "s|<kubi-operator-image>|${IMG_REPO}/kubi-operator:${IMG_VERSION}|" test/e2e/conf/kubi/kubi-operator-deployment.yaml > ${OPERATOR_DEPLOY_YAML}

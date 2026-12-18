@@ -49,6 +49,7 @@ func main() {
 		config.Locator,
 		config.PublicApiServerURL,
 		config.Tenant,
+		config.ShowLegacyGroups,
 	)
 	if err != nil {
 		slog.Error("unable to create token issuer", "error", err)

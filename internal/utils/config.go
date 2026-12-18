@@ -187,6 +187,8 @@ func MakeConfig() (*types.Config, error) {
 	if ok := rootCAs.AppendCertsFromPEM(kubeCA); !ok {
 		return nil, fmt.Errorf("cannot add Kubernetes CA, exiting for security reason")
 	}
+	// Add legacy groups in token
+	showLegacyGroups := strings.ToLower(os.Getenv("SHOW_LEGACY_GROUPS")) != "false"
 
 	return &types.Config{
 		Tenant:                          tenant,
@@ -234,6 +236,7 @@ func MakeConfig() (*types.Config, error) {
 		Blacklist:               strings.Split(getEnv("BLACKLIST", ""), ","),
 		Whitelist:               whitelist,
 		BlackWhitelistNamespace: getEnv("BLACK_WHITELIST_NAMESPACE", "default"),
+		ShowLegacyGroups:        showLegacyGroups,
 	}, nil
 }
 

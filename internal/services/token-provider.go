@@ -28,6 +28,7 @@ type TokenIssuer struct {
 	Locator            string
 	PublicApiServerURL *url.URL
 	Tenant             string
+	ShowLegacyGroups   bool
 }
 
 var (
@@ -43,7 +44,7 @@ var (
 	})
 )
 
-func NewTokenIssuer(privateKey []byte, publicKey []byte, tokenDuration string, extraTokenDuration string, locator string, publicApiServerURL string, tenant string) (*TokenIssuer, error) {
+func NewTokenIssuer(privateKey []byte, publicKey []byte, tokenDuration string, extraTokenDuration string, locator string, publicApiServerURL string, tenant string, showLegacyGroups bool) (*TokenIssuer, error) {
 	duration, err := time.ParseDuration(tokenDuration)
 	if err != nil {
 		return nil, fmt.Errorf("unable to parse duration %s", tokenDuration)
@@ -75,6 +76,7 @@ func NewTokenIssuer(privateKey []byte, publicKey []byte, tokenDuration string, e
 		Locator:            locator,
 		PublicApiServerURL: apiURL,
 		Tenant:             tenant,
+		ShowLegacyGroups:   showLegacyGroups,
 	}, nil
 }
 
@@ -107,8 +109,8 @@ func (issuer *TokenIssuer) generateServiceJWTClaims(username string, email strin
 // TODO evrardjp: Pass User as parameters.
 func (issuer *TokenIssuer) generateUserJWTClaims(auths []*types.Project, groups []string, username string, email string, hasAdminAccess bool, hasApplicationAccess bool, hasOpsAccess bool, hasViewerAccess bool, hasServiceAccess bool) (types.AuthJWTClaims, error) {
 
-	if hasAdminAccess || hasApplicationAccess || hasOpsAccess || hasServiceAccess {
-		slog.Debug("user will have transversal access, removing all the projects", "user", username, "admin", hasAdminAccess, "application", hasApplicationAccess, "ops", hasOpsAccess, "service", hasServiceAccess)
+	if hasAdminAccess || hasApplicationAccess || hasOpsAccess || hasServiceAccess || !issuer.ShowLegacyGroups {
+		slog.Debug("user will have transversal access or legacy groups are disabled, removing all the projects", "user", username, "admin", hasAdminAccess, "application", hasApplicationAccess, "ops", hasOpsAccess, "service", hasServiceAccess, "showLegacyGroups", issuer.ShowLegacyGroups)
 		// To be removed when ppl will have the right to have both transversal and project access
 		// Currently removed because too many groups.
 		auths = []*types.Project{}

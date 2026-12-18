@@ -119,6 +119,7 @@ var _ = Describe("Manager", Ordered, func() {
 			"intranet",
 			"https://kubernetes.default.svc.cluster.local",
 			"cagip",
+			true,
 		)
 		if err != nil {
 			panic(err.Error())
