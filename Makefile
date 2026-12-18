@@ -8,9 +8,11 @@ VERSION=$(shell git rev-parse --short HEAD)
 $(HACKDIR):
 	mkdir -p $(HACKDIR)
 
+GORELEASER_VERSION=2.20.6
+STATIC_CHECK_VERSION=0.8.2
 bootstrap-tools: $(HACKDIR)
-	command -v $(HACKDIR)/goreleaser || VERSION=v2.5.0 TMPDIR=$(HACKDIR) bash hack/goreleaser-install.sh
-	command -v staticcheck || go install honnef.co/go/tools/cmd/staticcheck@latest
+	[ "$$( $(GORELEASER_CMD) -v | sed -nE 's/GitVersion:[[:space:]]*(.*)/\1/p')" = "$(GORELEASER_VERSION)" ] || VERSION=v$(GORELEASER_VERSION) TMPDIR=$(HACKDIR) bash hack/goreleaser-install.sh
+	[ "$(sed -E 's/.*\((.*)\)/\\1/' <<<$(staticcheck --version))" = "$(STATIC_CHECK_VERSION)" ] || go install honnef.co/go/tools/cmd/staticcheck@v$(STATIC_CHECK_VERSION)
 	chmod +x $(HACKDIR)/goreleaser
 
 clean:

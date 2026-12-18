@@ -43,6 +43,7 @@ func Test_signJWTClaims(t *testing.T) {
 		Locator:            utils.KubiLocatorIntranet,
 		PublicApiServerURL: url,
 		Tenant:             "tenant",
+		ShowLegacyGroups:   true,
 	}
 
 	claims := types.AuthJWTClaims{
@@ -132,7 +133,7 @@ func Test_generateUserJWTClaims(t *testing.T) {
 				hasOpsAccess:         false,
 				hasViewerAccess:      false,
 				hasServiceAccess:     false,
-				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url},
+				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url, ShowLegacyGroups: true},
 			},
 			expected: want{
 				err:    nil,
@@ -153,7 +154,7 @@ func Test_generateUserJWTClaims(t *testing.T) {
 				hasOpsAccess:         false,
 				hasViewerAccess:      false,
 				hasServiceAccess:     false,
-				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url},
+				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url, ShowLegacyGroups: true},
 			},
 			expected: want{
 				err:    nil,
@@ -174,7 +175,7 @@ func Test_generateUserJWTClaims(t *testing.T) {
 				hasOpsAccess:         true,
 				hasViewerAccess:      false,
 				hasServiceAccess:     false,
-				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url},
+				issuer:               &TokenIssuer{EcdsaPrivate: &ecdsa.PrivateKey{}, EcdsaPublic: &ecdsa.PublicKey{}, TokenDuration: duration, Locator: utils.KubiLocatorIntranet, PublicApiServerURL: url, ShowLegacyGroups: true},
 			},
 			expected: want{
 				err:    nil,
@@ -231,6 +232,7 @@ func Test_generateServiceJWTClaims(t *testing.T) {
 		Locator:            utils.KubiLocatorIntranet,
 		PublicApiServerURL: url,
 		Tenant:             "tenant",
+		ShowLegacyGroups:   true,
 	}
 
 	t.Run("Valid service JWT claims generation", func(t *testing.T) {
